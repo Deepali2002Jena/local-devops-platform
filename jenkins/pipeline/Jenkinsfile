@@ -1,29 +1,40 @@
-
 pipeline {
     agent any
 
     stages {
-
         stage('Checkout') {
             steps {
-                echo 'Checking out source code from GitHub'
                 checkout scm
+                echo 'Source code checked out successfully'
             }
         }
 
-        stage('Unit Tests') {
+        stage('Install Dependencies') {
             steps {
-                echo 'Installing Python dependencies and running tests'
-
-                dir('application') {
-                    sh '''
-                        python3 -m venv .venv
-                        . .venv/bin/activate
-                        pip install -r requirements.txt
-                        pytest -v
-                    '''
-                }
+                sh '''
+                    python3 -m venv .venv
+                    . .venv/bin/activate
+                    pip install -r application/requirements.txt
+                '''
             }
+        }
+
+        stage('Unit Testing') {
+            steps {
+                sh '''
+                    . .venv/bin/activate
+                    python -m pytest -v application/test_app.py
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Build completed successfully!'
+        }
+        failure {
+            echo 'Build failed. Please check the console output.'
         }
     }
 }
