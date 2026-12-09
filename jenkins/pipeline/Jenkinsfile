@@ -27,6 +27,14 @@ pipeline {
                 '''
             }
         }
+
+        stage('Docker Build') {
+            steps {
+                sh '''
+                    docker build -t local-devops-app:${BUILD_NUMBER} ./application
+                '''
+            }
+        }
     }
 
     post {
@@ -38,4 +46,3 @@ pipeline {
         }
     }
 }
-
