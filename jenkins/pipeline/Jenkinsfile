@@ -51,6 +51,17 @@ pipeline {
                 '''
             }
         }
+
+        stage('Trivy Security Scan') {
+            steps {
+                sh '''
+                    trivy image \
+                    --severity HIGH,CRITICAL \
+                    --exit-code 0 \
+                    local-devops-app:${BUILD_NUMBER}
+                '''
+            }
+        }
     }
 
     post {
